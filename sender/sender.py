@@ -1,7 +1,8 @@
 """Paced UDP audio sender: one packet every 20 ms, logged to CSV.
 
-Run from the repository root:
-    python3 -m sender.sender audio.wav --host 127.0.0.1 --log logs/sent.csv
+Run from the repository root, with a WAV file or the microphone as the source:
+    python3 -m sender.sender experiments/test_audio.wav --host 127.0.0.1 --log logs/sent.csv
+    python3 -m sender.sender mic --host 127.0.0.1 --log logs/sent.csv
 Stop with Ctrl+C.
 """
 
@@ -51,24 +52,30 @@ class Sender:
 
 
 def main():
-    from sender.audio_source import WavSource
+    from sender.audio_source import MicSource, WavSource
 
-    parser = argparse.ArgumentParser(description="Send a WAV file over UDP at a steady 50 packets per second.")
-    parser.add_argument("wav", help="16 kHz mono 16-bit WAV file")
+    parser = argparse.ArgumentParser(description="Send audio over UDP at a steady 50 packets per second.")
+    parser.add_argument("source", help="16 kHz mono 16-bit WAV file, or 'mic' for the microphone")
     parser.add_argument("--host", default="127.0.0.1", help="receiver address")
     parser.add_argument("--port", type=int, default=config.AUDIO_PORT)
     parser.add_argument("--codec", default="pcm", choices=sorted(codec.CODECS))
     parser.add_argument("--log", default="logs/sent.csv", help="per-packet CSV path")
     args = parser.parse_args()
 
-    source = WavSource(args.wav)
+    try:
+        if args.source == "mic":
+            source = MicSource()
+        else:
+            source = WavSource(args.source)
+    except (RuntimeError, ValueError, OSError) as e:  # OSError: missing or unreadable WAV
+        parser.exit(1, f"error: {e}\n")
     if os.path.dirname(args.log):
         os.makedirs(os.path.dirname(args.log), exist_ok=True)
     tx = Sender(args.host, args.port, args.codec)
     with open(args.log, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(LOG_FIELDS)
-        print(f"Sending {args.wav} to {args.host}:{args.port}, logging to {args.log}. Ctrl+C to stop.")
+        print(f"Sending {args.source} to {args.host}:{args.port}, logging to {args.log}. Ctrl+C to stop.")
         try:
             tx.run(source.frames(), writer)
         except KeyboardInterrupt:

@@ -28,3 +28,33 @@ class WavSource:
                 if not data:
                     return
                 yield data.ljust(config.FRAME_BYTES, b"\x00")
+
+
+class MicSource:
+    """Reads the default microphone in 20 ms blocks of 16 kHz mono 16-bit PCM.
+
+    Raises RuntimeError with a readable message when PortAudio or an input device is missing.
+    """
+
+    def __init__(self):
+        try:
+            import sounddevice as sd
+        except (ImportError, OSError) as e:  # OSError: sounddevice installed but PortAudio is not
+            raise RuntimeError(
+                f"Microphone input needs sounddevice and PortAudio ({e}). "
+                "Run 'pip install sounddevice' and, on Ubuntu, 'sudo apt install libportaudio2'.") from e
+        try:
+            sd.check_input_settings(channels=config.CHANNELS, dtype="int16",
+                                    samplerate=config.SAMPLE_RATE)
+        except Exception as e:  # PortAudioError or ValueError: no device, or it can't do 16 kHz mono
+            raise RuntimeError(f"No usable microphone ({e}). Plug one in or set it as the default input.") from e
+        self.sd = sd
+
+    def frames(self):
+        with self.sd.RawInputStream(samplerate=config.SAMPLE_RATE, channels=config.CHANNELS, dtype="int16",
+                                    blocksize=config.SAMPLES_PER_FRAME) as stream:
+            while True:
+                data, overflowed = stream.read(config.SAMPLES_PER_FRAME)
+                if overflowed:
+                    print("warning: microphone overflow, some input audio was dropped")
+                yield bytes(data)
