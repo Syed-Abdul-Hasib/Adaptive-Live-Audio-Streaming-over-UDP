@@ -5,7 +5,7 @@ One row per datagram that arrives:
     sender_ts    sender timestamp from the header (empty if malformed)
     arrival_ms   receiver monotonic clock in milliseconds
     size         datagram size in bytes, header included
-    status       "ok" or "malformed"
+    status       ok, duplicate, reordered, stale or malformed
 """
 
 import csv

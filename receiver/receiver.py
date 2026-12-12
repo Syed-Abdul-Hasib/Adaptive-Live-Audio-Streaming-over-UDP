@@ -12,6 +12,7 @@ import time
 
 from common import config, packet
 from receiver.logger import PacketLogger
+from receiver.tracker import LossTracker
 
 RECV_BUFFER = 2048       # larger than any packet we send
 POLL_TIMEOUT_S = 0.2     # lets Ctrl+C and stop() take effect quickly
@@ -30,6 +31,7 @@ class Receiver:
         self.sock.settimeout(POLL_TIMEOUT_S)
         self.received = 0
         self.malformed = 0
+        self.tracker = LossTracker()
         self._stop = threading.Event()
 
     @property
@@ -44,7 +46,8 @@ class Receiver:
             self.logger.log(None, None, arrival_ms, len(data), "malformed")
             return
         self.received += 1
-        self.logger.log(seq, ts, arrival_ms, len(data), "ok")
+        status = self.tracker.on_packet(seq)
+        self.logger.log(seq, ts, arrival_ms, len(data), status)
 
     def run(self):
         while not self._stop.is_set():
@@ -77,8 +80,11 @@ def main():
             pass
         finally:
             rx.close()
+        t = rx.tracker
         print(f"\nStopped. {rx.received} packets, {rx.malformed} malformed, "
               f"{logger.rows} rows written to {args.log}.")
+        print(f"Expected {t.expected}, lost {t.lost} ({100 * t.loss_rate:.2f}%), "
+              f"duplicates {t.duplicates}, reordered {t.reordered}.")
 
 
 if __name__ == "__main__":
