@@ -52,3 +52,17 @@ sudo apt install libportaudio2
 
 Shared settings such as the audio format, ports and buffer limits are in
 `common/config.py`.
+
+## Network impairments
+
+`netem/netem.sh` adds delay, jitter, loss and duplication to packets leaving
+an interface. Run it on the sender. It needs root, so it calls `sudo` itself.
+
+```bash
+netem/netem.sh apply enp0s3 --delay 50 --jitter 30 --loss 1
+netem/netem.sh change enp0s3 --delay 50     # change rules mid-run
+netem/netem.sh show enp0s3
+netem/netem.sh clear enp0s3
+```
+
+Add `--dry-run` to print the `tc` commands without running them.
