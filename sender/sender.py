@@ -3,6 +3,7 @@
 Run from the repository root, with a WAV file or the microphone as the source:
     python3 -m sender.sender experiments/test_audio.wav --host 127.0.0.1 --log logs/sent.csv
     python3 -m sender.sender mic --host 127.0.0.1 --log logs/sent.csv
+Feedback reports from the receiver are taken on --feedback-port and logged to --feedback-log.
 Stop with Ctrl+C.
 """
 
@@ -53,6 +54,7 @@ class Sender:
 
 def main():
     from sender.audio_source import MicSource, WavSource
+    from sender.feedback_listener import FeedbackListener
 
     parser = argparse.ArgumentParser(description="Send audio over UDP at a steady 50 packets per second.")
     parser.add_argument("source", help="16 kHz mono 16-bit WAV file, or 'mic' for the microphone")
@@ -60,6 +62,8 @@ def main():
     parser.add_argument("--port", type=int, default=config.AUDIO_PORT)
     parser.add_argument("--codec", default="pcm", choices=sorted(codec.CODECS))
     parser.add_argument("--log", default="logs/sent.csv", help="per-packet CSV path")
+    parser.add_argument("--feedback-port", type=int, default=config.FEEDBACK_PORT, help="port for receiver feedback")
+    parser.add_argument("--feedback-log", default="logs/feedback.csv", help="feedback report CSV path")
     args = parser.parse_args()
 
     try:
@@ -69,10 +73,15 @@ def main():
             source = WavSource(args.source)
     except (RuntimeError, ValueError, OSError) as e:  # OSError: missing or unreadable WAV
         parser.exit(1, f"error: {e}\n")
-    if os.path.dirname(args.log):
-        os.makedirs(os.path.dirname(args.log), exist_ok=True)
+    for path in (args.log, args.feedback_log):
+        if os.path.dirname(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
     tx = Sender(args.host, args.port, args.codec)
-    with open(args.log, "w", newline="") as f:
+    with open(args.log, "w", newline="") as f, open(args.feedback_log, "w", newline="") as fb_file:
+        try:
+            listener = FeedbackListener(args.feedback_port, log_file=fb_file).start()
+        except OSError as e:
+            parser.exit(1, f"error: cannot listen for feedback on port {args.feedback_port}: {e}\n")
         writer = csv.writer(f)
         writer.writerow(LOG_FIELDS)
         print(f"Sending {args.source} to {args.host}:{args.port}, logging to {args.log}. Ctrl+C to stop.")
@@ -82,7 +91,8 @@ def main():
             pass
         finally:
             tx.close()
-    print(f"\nStopped. {tx.sent} packets sent.")
+            listener.stop()
+    print(f"\nStopped. {tx.sent} packets sent. Feedback reports: {listener.counts}")
 
 
 if __name__ == "__main__":
