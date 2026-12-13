@@ -19,6 +19,9 @@ style of Ramjee et al. (1994). Their gain (about 1/500 per packet) reacts
 over roughly 10 seconds, too slowly for the 5-second goal in O5, so we use
 1/32 by default, which reacts within about 0.6 seconds at 50 packets/s.
 
+The adaptation policy should use interval_average(), the mean of each value
+over the packets since the last call, because a single reading is noisy.
+
 Feed only packets that are new: skip duplicates and malformed packets.
 Sender timestamps count audio samples (see sender/sender.py) and wrap
 around at 2**32; both are handled here.
@@ -31,6 +34,12 @@ from common import config
 RFC_GAIN = 1 / 16
 DEFAULT_DELAY_GAIN = 1 / 32
 TS_MODULO = 2 ** 32
+
+
+class IntervalAverage(NamedTuple):
+    jitter_ms: float
+    delay_var_ms: float
+    packets: int          # packets in the interval; 0 repeats the last values
 
 
 class JitterStats(NamedTuple):
@@ -56,6 +65,9 @@ class JitterEstimator:
         self._ts_ms = 0.0          # sender time in ms, unwrapped
         self._prev_transit = None
         self._min_transit = None
+        self._sum_jitter = 0.0
+        self._sum_var = 0.0
+        self._count = 0
 
     def update(self, sender_ts, arrival_ms):
         """Add one packet and return the current JitterStats."""
@@ -86,7 +98,24 @@ class JitterEstimator:
             self.delay_var += (abs(rel - self.delay) - self.delay_var) * self.delay_gain
 
         self.packets += 1
+        self._sum_jitter += self.jitter
+        self._sum_var += self.delay_var
+        self._count += 1
         return self.stats()
+
+    def interval_average(self):
+        """Mean jitter and delay variation since the last call, then reset.
+
+        With no packets in the interval (an outage) the current values are
+        returned, so the policy keeps its last view of the network.
+        """
+        n = self._count
+        if n == 0:
+            return IntervalAverage(self.jitter, self.delay_var, 0)
+        avg = IntervalAverage(self._sum_jitter / n, self._sum_var / n, n)
+        self._sum_jitter = self._sum_var = 0.0
+        self._count = 0
+        return avg
 
     def stats(self):
         return JitterStats(self.jitter, self.delay, self.delay_var, self.packets)

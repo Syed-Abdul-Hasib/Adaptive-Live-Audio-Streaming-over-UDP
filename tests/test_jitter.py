@@ -104,3 +104,14 @@ def test_rejects_bad_settings():
         JitterEstimator(clock_rate=0)
     with pytest.raises(ValueError):
         JitterEstimator(delay_gain=0)
+
+
+def test_interval_average_and_reset():
+    est = JitterEstimator()
+    feed(est, [10, 30] * 50)
+    avg = est.interval_average()
+    assert avg.packets == 100
+    assert 0 < avg.jitter_ms < 20
+    empty = est.interval_average()
+    assert empty.packets == 0
+    assert empty.jitter_ms == pytest.approx(est.stats().jitter_ms)
