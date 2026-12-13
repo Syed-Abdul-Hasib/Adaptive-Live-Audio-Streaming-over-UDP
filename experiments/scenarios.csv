@@ -1,0 +1,11 @@
+id,scenario,netem,events,purpose
+S1,S1,,,Normal operation with no impairment
+S2-j10,S2,delay=50 jitter=10,,Jitter 10 ms
+S2-j30,S2,delay=50 jitter=30,,Jitter 30 ms
+S2-j50,S2,delay=50 jitter=50,,Jitter 50 ms
+S2-j100,S2,delay=50 jitter=100,,Jitter 100 ms
+S3-l1,S3,delay=50 jitter=30 loss=1,,1% loss with 30 ms jitter
+S3-l5,S3,delay=50 jitter=30 loss=5,,5% loss with 30 ms jitter
+S3-l10,S3,delay=50 jitter=30 loss=10,,10% loss with 30 ms jitter
+S4,S4,delay=50,30:delay=50 jitter=50;60:delay=50,Add 50 ms jitter at 30 s and remove it at 60 s
+S5,S5,loss=0,60:loss=100;63:loss=0,Drop every packet for 3 s from 60 s

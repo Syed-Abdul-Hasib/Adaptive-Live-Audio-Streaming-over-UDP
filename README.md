@@ -66,3 +66,22 @@ netem/netem.sh clear enp0s3
 ```
 
 Add `--dry-run` to print the `tc` commands without running them.
+
+## Experiments
+
+`experiments/run_all.py` runs scenarios S1 to S5 unattended. Each of the 10
+conditions in `experiments/scenarios.csv` runs with the adaptive buffer and
+fixed 60, 100 and 200 ms buffers, 3 times: 120 runs of 2 minutes, about
+4 hours. Logs go to `results/<condition>/<mode>/rep<N>/`.
+
+```bash
+# 10-second rehearsal of every condition
+python3 -m experiments.run_all --iface lo --seconds 10 --reps 1 --out results/rehearsal
+
+# Full experiment
+python3 -m experiments.run_all --iface lo
+```
+
+It asks for your sudo password once, for netem. Finished runs are skipped,
+so after a crash run the same command again. Use `--dry-run` to see the plan,
+and `--ssh` with `--receiver` to run the receiver on a second machine.
