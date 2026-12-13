@@ -39,6 +39,16 @@ class WavSink:
         self._w.close()
 
 
+class NullSink:
+    """Plays nothing; used when only statistics are wanted."""
+
+    def write(self, pcm):
+        pass
+
+    def close(self):
+        pass
+
+
 class SpeakerSink:
     def __init__(self):
         try:

@@ -84,3 +84,31 @@ def test_playout_writes_wav_with_silence_for_gaps(tmp_path):
     with wave.open(str(path), "rb") as w:
         assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (16000, 1, 2)
         assert w.readframes(w.getnframes()) == frame + SILENCE + frame
+
+
+def test_grow_inserts_one_silence_frame_per_step():
+    jb = JitterBuffer(40)
+    for seq in range(10):
+        jb.push(seq, seq, seq * 20)
+    assert [p for _, p in jb.due(40)] == [0]
+    jb.set_target(80)                              # two frames more
+    assert jb.target_ms == 80
+    frames = jb.due(40 + 5 * 20)
+    assert frames == [(None, None), (None, None), (1, 1), (2, 2), (3, 3)]
+    assert jb.current_ms == 80 and jb.grown == 2
+    assert [(k, d) for _, k, d in jb.take_adjustments()] == [("grow", 60), ("grow", 80)]
+    assert (jb.missing, jb.interruptions) == (0, 0)  # adjustments are not interruptions
+    assert jb.play_time(4) == 4 * 20 + 80          # later deadlines moved back too
+
+
+def test_shrink_skips_one_frame_per_step():
+    jb = JitterBuffer(100)
+    for seq in range(10):
+        jb.push(seq, seq, seq * 20)
+    jb.due(100)                                    # plays 0
+    jb.set_target(60)
+    frames = jb.due(100 + 2 * 20)
+    assert frames == [(2, 2), (4, 4)]              # 1 and 3 skipped
+    assert jb.current_ms == 60 and jb.skipped == 2
+    assert [k for _, k, _ in jb.take_adjustments()] == ["shrink", "shrink"]
+    assert jb.take_adjustments() == []

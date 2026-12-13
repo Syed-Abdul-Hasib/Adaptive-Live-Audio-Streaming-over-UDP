@@ -1,9 +1,13 @@
-"""Fixed-delay jitter buffer.
+"""Jitter buffer with a fixed or adjustable playout delay.
 
 The first packet that arrives sets the playout clock: it plays `delay_ms`
 after it arrived, and every later sequence number plays 20 ms after the one
 before it. A packet's deadline is its play time. One arriving after its
 deadline is late: it is counted and dropped.
+
+The delay can change while playing, one frame at a time (set_target):
+growing plays one extra frame of silence, and shrinking skips one frame.
+These are logged as adjustments, separate from interruptions.
 
 When a frame's turn comes and its packet is not there, silence plays in its
 place. A run of one or more silent frames is one interruption. Silence at the
@@ -19,6 +23,9 @@ BUFFERED = "buffered"
 LATE = "late"
 DUPLICATE = "duplicate"
 
+GROW = "grow"
+SHRINK = "shrink"
+
 
 class JitterBuffer:
     def __init__(self, delay_ms, frame_ms=config.FRAME_MS):
@@ -28,8 +35,10 @@ class JitterBuffer:
         self.frame_ms = frame_ms
         self.frames = {}          # seq -> payload, waiting to play
         self.base_seq = None
-        self.start_ms = None      # play time of base_seq
+        self.start_ms = None      # play time of base_seq at the starting delay
         self.next_seq = None      # next sequence number to play
+        self.offset = 0           # frames added (+) or removed (-) since the start
+        self._steps = 0           # frames still to add (+) or remove (-)
         self._lock = threading.Lock()
 
         self.buffered = 0
@@ -38,11 +47,34 @@ class JitterBuffer:
         self.duplicates = 0
         self.missing = 0          # silent frames inside the stream
         self.interruptions = 0    # runs of silent frames
+        self.grown = 0            # silence frames inserted to grow
+        self.skipped = 0          # frames skipped to shrink
+        self.adjustments = []     # (time_ms, GROW or SHRINK, delay_ms after), drained by take_adjustments
         self._pending_silence = 0
 
     def play_time(self, seq):
         """Scheduled play time (deadline) of a sequence number, in ms."""
-        return self.start_ms + (seq - self.base_seq) * self.frame_ms
+        return self.start_ms + (seq - self.base_seq + self.offset) * self.frame_ms
+
+    @property
+    def current_ms(self):
+        """Delay in use now."""
+        return self.delay_ms + self.offset * self.frame_ms
+
+    @property
+    def target_ms(self):
+        """Delay being moved towards."""
+        return self.current_ms + self._steps * self.frame_ms
+
+    def set_target(self, target_ms):
+        """Move towards a new delay, one frame per 20 ms slot."""
+        with self._lock:
+            self._steps = round((target_ms - self.current_ms) / self.frame_ms)
+
+    def take_adjustments(self):
+        with self._lock:
+            out, self.adjustments = self.adjustments, []
+            return out
 
     def push(self, seq, payload, arrival_ms):
         """Add an arriving packet; return buffered, late or duplicate."""
@@ -63,13 +95,31 @@ class JitterBuffer:
     def due(self, now_ms):
         """Return the frames whose play time has come, oldest first.
 
-        Each item is (seq, payload), with payload None for a missing frame.
+        Each item is (seq, payload), with payload None for a missing frame,
+        or (None, None) for a silence frame inserted to grow the buffer.
         """
         out = []
         with self._lock:
             if self.start_ms is None:
                 return out
             while self.play_time(self.next_seq) <= now_ms:
+                slot_ms = self.play_time(self.next_seq)
+                if self._steps > 0:
+                    # Grow: this slot plays silence and later frames move back one slot.
+                    self._steps -= 1
+                    self.offset += 1
+                    self.grown += 1
+                    self.adjustments.append((slot_ms, GROW, self.current_ms))
+                    out.append((None, None))
+                    continue
+                if self._steps < 0 and self.current_ms > self.frame_ms:
+                    # Shrink: skip this frame and play the next one in its slot.
+                    self._steps += 1
+                    self.offset -= 1
+                    self.frames.pop(self.next_seq, None)
+                    self.next_seq += 1
+                    self.skipped += 1
+                    self.adjustments.append((slot_ms, SHRINK, self.current_ms))
                 seq = self.next_seq
                 payload = self.frames.pop(seq, None)
                 if payload is None:
