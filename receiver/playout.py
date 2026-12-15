@@ -1,8 +1,16 @@
 """Playout: takes frames from the jitter buffer every 20 ms and plays them.
 
 Frames go to the speaker or to a WAV file. Missing frames play as silence.
+Every frame can also be logged to a playout CSV, one row per 20 ms slot:
+    time_ms  receiver monotonic clock when the frame was played
+    seq      sequence number, empty for a silence frame inserted to grow the buffer
+    kind     played, missing (silence for a lost or late packet) or grow
+The correctness checks (tests/check_run.py) use it to see that no packet
+plays twice and how fast playback resumes after an outage.
 """
 
+import csv
+import os
 import threading
 import time
 import wave
@@ -72,9 +80,17 @@ class SpeakerSink:
 class Playout:
     """Plays due frames from a JitterBuffer on its own thread."""
 
-    def __init__(self, buffer, sink):
+    def __init__(self, buffer, sink, log_path=None):
         self.buffer = buffer
         self.sink = sink
+        self._log_file = self._log = None
+        if log_path:
+            if os.path.dirname(log_path):
+                os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            self._log_file = open(log_path, "w", newline="")
+            self._log = csv.writer(self._log_file)
+            self._log.writerow(("time_ms", "seq", "kind"))
+        self._unflushed = 0
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._decoders = {}
@@ -86,9 +102,15 @@ class Playout:
         self._stop.set()
         self._thread.join()
         self.sink.close()
+        if self._log_file:
+            self._log_file.close()
 
-    def play(self, frames):
-        for _seq, item in frames:
+    def play(self, frames, t_ms=None):
+        t = f"{now_ms() if t_ms is None else t_ms:.3f}"
+        for seq, item in frames:
+            if self._log:
+                kind = "grow" if seq is None else ("missing" if item is None else "played")
+                self._log.writerow((t, "" if seq is None else seq, kind))
             if item is None:
                 self.sink.write(SILENCE)
             else:
@@ -107,4 +129,10 @@ class Playout:
                 # Wake in small steps so stop() is never held up for long.
                 time.sleep(min(wait, 50) / 1000)
                 continue
-            self.play(self.buffer.due(now_ms()))
+            t = now_ms()
+            self.play(self.buffer.due(t), t)
+            if self._log_file:
+                self._unflushed += 1
+                if self._unflushed >= 50:      # about once a second
+                    self._log_file.flush()
+                    self._unflushed = 0

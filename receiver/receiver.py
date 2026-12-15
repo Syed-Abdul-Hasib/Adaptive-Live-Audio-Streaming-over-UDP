@@ -10,6 +10,7 @@ Stop with Ctrl+C.
 """
 
 import argparse
+import os
 import socket
 import threading
 import time
@@ -161,6 +162,7 @@ def main():
     parser.add_argument("--log", default="logs/packets.csv", help="per-packet CSV path")
     parser.add_argument("--stats", default="logs/intervals.csv", help="per-interval CSV path")
     parser.add_argument("--adjust-log", default="logs/adjustments.csv", help="buffer adjustment CSV path")
+    parser.add_argument("--playout-log", help="playout CSV path (default: playout.csv next to --log)")
     parser.add_argument("--quiet", action="store_true", help="no live statistics on the console")
     args = parser.parse_args()
 
@@ -172,7 +174,8 @@ def main():
         sink = WavSink(args.out)
     else:
         sink = NullSink()
-    pl = Playout(jb, sink)
+    playout_log = args.playout_log or os.path.join(os.path.dirname(args.log), "playout.csv")
+    pl = Playout(jb, sink, playout_log)
     stats = StatsLog(args.stats, args.adjust_log, out=None if args.quiet else print)
 
     with PacketLogger(args.log) as logger:
