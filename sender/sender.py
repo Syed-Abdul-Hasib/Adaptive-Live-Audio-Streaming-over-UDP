@@ -84,7 +84,7 @@ def main():
             parser.exit(1, f"error: cannot listen for feedback on port {args.feedback_port}: {e}\n")
         writer = csv.writer(f)
         writer.writerow(LOG_FIELDS)
-        print(f"Sending {args.source} to {args.host}:{args.port}, logging to {args.log}. Ctrl+C to stop.")
+        print(f"Sending {args.source} ({tx.codec.name}) to {args.host}:{args.port}, logging to {args.log}. Ctrl+C to stop.")
         try:
             tx.run(source.frames(), writer)
         except KeyboardInterrupt:
