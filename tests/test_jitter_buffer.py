@@ -76,7 +76,7 @@ def test_fixed_modes_set_the_playout_delay(delay):
 
 
 def test_playout_writes_wav_with_silence_for_gaps(tmp_path):
-    path = tmp_path / "out.wav"
+    path = tmp_path / "logs" / "out.wav"   # the folder does not exist yet
     frame = b"\x01\x00" * 320
     pl = Playout(JitterBuffer(60), WavSink(str(path)))
     pl.play([(0, (0, frame)), (1, None), (2, (0, frame))])

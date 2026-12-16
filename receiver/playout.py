@@ -35,6 +35,8 @@ def decoder_for(codec_id):
 class WavSink:
     def __init__(self, path):
         self.path = path
+        if os.path.dirname(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
         self._w = wave.open(path, "wb")
         self._w.setnchannels(config.CHANNELS)
         self._w.setsampwidth(config.SAMPLE_WIDTH)
