@@ -1,0 +1,78 @@
+# Demo
+
+About 5 minutes. Two Linux machines on the same network, set up as in the
+[README](../README.md#install). The receiver machine needs a speaker; the
+sender machine can use a microphone or the test WAV.
+
+## Before the demo
+
+On both machines:
+
+```bash
+cd CN-Project && source .venv/bin/activate
+git pull
+python3 -m experiments.make_audio      # once, makes experiments/test_audio.wav
+```
+
+Find the receiver's address with `hostname -I`, and the sender's network
+interface with `ip -br addr` (for example `enp0s3` or `wlan0`). Allow the ports:
+`sudo ufw allow 5004/udp` on the receiver and `sudo ufw allow 5005/udp` on the
+sender.
+
+## Run it
+
+1. **Receiver machine:** start the receiver and leave this terminal on screen.
+
+   ```bash
+   python3 -m receiver.receiver --out speaker
+   ```
+
+   Every second it prints loss, late rate, jitter and the buffer size.
+
+2. **Sender machine:** start the scripted demo, giving the receiver address,
+   the interface, and optionally `mic` instead of the WAV:
+
+   ```bash
+   sudo -E env PATH="$PATH" experiments/demo.sh 192.168.1.20 enp0s3
+   ```
+
+3. Talk through what happens, pointing at the receiver's statistics:
+
+   | Time | What the script does | What to show |
+   |---|---|---|
+   | 0–20 s | Clean stream | Clear audio, no loss, buffer at its minimum (about 40 ms) |
+   | 20 s | Adds 50 ms delay with 50 ms jitter | Jitter rises; buffer grows towards 200 ms within a few seconds; audio stays clear after a brief glitch |
+   | 45 s | Removes the jitter | Buffer shrinks back one frame at a time, so delay goes back down |
+   | 60 s | Drops every packet for 3 s | Silence and loss jump to 100% for that interval |
+   | 63 s | Restores the network | Audio returns within 1 s |
+   | 80 s | Stops | Press Ctrl+C on the receiver to show the totals |
+
+4. Optional, for comparison: repeat with a fixed buffer,
+   `python3 -m receiver.receiver --out speaker --mode fixed --buffer 60`.
+   During the jitter phase the audio breaks up, because 60 ms cannot absorb it.
+
+If the script is stopped early it clears the netem rules itself. If it is
+killed, clear them by hand: `sudo netem/netem.sh clear enp0s3`.
+
+## On one machine
+
+Without a second machine, use the loopback interface, which netem also shapes:
+
+```bash
+python3 -m receiver.receiver --out speaker          # terminal 1
+sudo -E env PATH="$PATH" experiments/demo.sh 127.0.0.1 lo   # terminal 2
+```
+
+## If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| No audio, no statistics | Wrong address or firewall; check `hostname -I` and the `ufw` rules |
+| Statistics but no sound | Check the speaker; or use `--out logs/demo.wav` and play the file |
+| `netem.sh: ... Operation not permitted` | Run the demo with `sudo` |
+| Opus warning on the sender | `libopus0` is missing; the demo uses PCM anyway |
+
+## Backup recording
+
+If the live demo fails, play the recording: **TODO: add the video link after
+recording the rehearsal.**
