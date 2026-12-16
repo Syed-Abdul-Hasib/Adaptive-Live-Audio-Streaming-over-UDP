@@ -4,7 +4,7 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed, Muhammad Abdullah, Syed Abdul Hasib
 
-> **Draft.** Sections 6 and 8 are still to be written. Search for `TODO`.
+> **Draft.** Section 8 is still to be written. Search for `TODO`.
 
 ## 1. Introduction
 
@@ -170,11 +170,121 @@ seconds, it keeps the last values and marks them as timed out.
 
 ## 6. Receiver and jitter buffer
 
-> **TODO (Abdullah, turn 19).** Write this section here. Suggested contents:
-> telling lost, late, repeated and reordered packets apart; the playout clock
-> and each packet's deadline; growing with a silent frame and shrinking by
-> skipping one; interruptions and adjustments counted separately; the adaptive
-> policy (`control/policy.py`).
+The receiver listens on port 5004. Each packet is checked (version, type and
+payload length), logged with its arrival time, and then passed to three parts:
+a loss tracker, the jitter estimator and the jitter buffer. Every 500 ms the
+receiver closes an interval: it writes one row of statistics, runs the buffer
+policy, sets the new buffer target and sends a feedback packet to the sender.
+
+### 6.1 Lost, late, repeated and reordered packets
+
+These four cases look alike from the outside, since each one means some audio
+did not arrive as planned. The receiver tells them apart from the sequence
+number and the arrival time.
+
+| Case | How it is detected | Where |
+|---|---|---|
+| Lost | A sequence number between the first and the highest seen never arrives | `receiver/tracker.py` |
+| Repeated | The sequence number was already received | `receiver/tracker.py` |
+| Reordered | It is lower than the highest seen, but was not received before, so it fills a gap | `receiver/tracker.py` |
+| Late | It arrives after its play time, or after its slot has already played | `receiver/jitter_buffer.py` |
+
+Loss is counted as in RFC 3550: packets expected (from the first to the highest
+sequence number) minus unique packets received. A reordered packet therefore
+stops counting as lost once it arrives. Repeats are remembered for the last
+3000 sequence numbers (60 s of audio); anything older than that is put aside
+as stale rather than guessed at. Packets lost at the very end of a stream leave
+no gap that a later packet could reveal, so for those we rely on the sender's
+log.
+
+Lost and late are different problems. A lost packet never comes; a late one
+comes but is useless, because its moment has passed. Only lateness depends on
+the buffer, so the policy reacts to the late rate and not to the loss rate.
+
+### 6.2 The playout clock and deadlines
+
+The first packet to arrive starts the playout clock. It plays `delay` ms after
+it arrived, and every later sequence number plays one frame (20 ms) after the
+one before it:
+
+    play_time(seq) = start + (seq - first_seq + offset) x 20 ms
+
+This play time is the packet's deadline. A packet that arrives before it waits
+in the buffer; one that arrives after it is counted as late and dropped. The
+playout thread wakes at each play time and takes every frame that is due. If a
+frame's packet is not there, a frame of silence plays in its place, so the
+output never falls behind the clock.
+
+Because the clock is fixed by the first packet, a first packet that happens to
+be slow makes every later deadline a little more generous, and a fast one makes
+them tighter. The adaptive policy corrects for this within a few intervals.
+
+### 6.3 Changing the buffer size while playing
+
+The buffer size can change during a stream, but only by one frame at a time.
+`offset` in the formula above counts the frames added or removed so far.
+
+- **Growing** plays one frame of silence in the next slot. Every later frame
+  moves back by 20 ms, so each packet gets 20 ms more time to arrive.
+- **Shrinking** skips one frame and plays the next one in its slot. Every later
+  frame moves forward by 20 ms.
+
+Each step is a single 20 ms change, which is hard to hear in speech, while a
+jump of several frames at once would be. A large change of target is spread
+over several slots, one frame per slot. The buffer never shrinks below one
+frame.
+
+### 6.4 Interruptions and adjustments
+
+We count two kinds of event and keep them apart:
+
+- An **interruption** is a run of one or more silent frames that played because
+  the packet was missing (lost or late). Five missing frames in a row are one
+  interruption, not five. Silence at the very end of a stream is not counted,
+  because nothing shows whether the stream ended or packets were lost; it is
+  counted once a later packet plays.
+- An **adjustment** is a frame of silence added, or a frame skipped, on purpose
+  to change the buffer size.
+
+Both are audible, but they mean different things: interruptions show that the
+buffer was too small, and adjustments are the cost of adapting. If they were
+counted together, the adaptive buffer would be blamed for its own changes.
+Interruptions go into the interval statistics (`intervals.csv`), and each
+adjustment is logged with its time, kind and new size (`adjustments.csv`).
+
+### 6.5 The adaptive policy
+
+Every 500 ms the receiver passes three values to the policy in
+`control/policy.py`: the mean delay variation and the jitter over the interval
+(from `control/jitter.py`), and the late rate. The policy returns a buffer
+target, which changes by at most one frame per interval.
+
+The base target follows the proposal (section 4.1):
+
+    target = max(40 ms, delay_var + 4 x jitter)
+
+rounded up to whole frames and kept between 40 and 400 ms. On top of it a
+late-rate correction adds one frame whenever more than 2% of packets in an
+interval were late, and removes one after 5 seconds below 0.5%. If the formula
+target falls by two or more frames, conditions have changed and the correction
+is cleared.
+
+Two details differ from the proposal:
+
+1. **Shrinking faster.** In the proposal the buffer shrank by one frame per 5
+   quiet seconds, so going from 160 ms down to 40 ms took about 30 s and missed
+   objective O5 (settle within 5 s). Here the formula part follows conditions
+   directly, and only the correction uses the slow 5-second rule. In simulation
+   at 50 ms jitter the target settled from 160 ms to 40 ms within 3.5 s.
+2. **Not chasing noise.** The jitter estimate moves around even on a steady
+   network, and every change of size is audible. So the target grows as soon as
+   more delay is wanted, but shrinks only when the wanted delay is more than one
+   frame plus 30 ms below it. In simulation this cut the number of changes from
+   about 23 to 10 per 25 s.
+
+The fixed buffers used as baselines (60, 100 and 200 ms) go through the same
+interface with a policy that never changes its target, so both kinds of run use
+exactly the same receiver code.
 
 ## 7. Checking the packets in Wireshark
 
