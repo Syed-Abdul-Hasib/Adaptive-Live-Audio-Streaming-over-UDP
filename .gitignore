@@ -11,6 +11,8 @@ env/
 # Packet captures
 *.pcap
 *.pcapng
+# Small headers-only captures used in docs/wireshark.md
+!docs/captures/**/*.pcap
 
 # Audio output (received streams and recordings)
 *.wav

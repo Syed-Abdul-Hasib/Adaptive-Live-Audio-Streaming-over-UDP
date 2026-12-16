@@ -1,0 +1,46 @@
+{
+  "condition": "S5",
+  "scenario": "S5",
+  "mode": "adaptive",
+  "rep": 1,
+  "seconds": 60,
+  "netem": "loss=0",
+  "events": [
+    [
+      30.0,
+      {
+        "loss": "100"
+      }
+    ],
+    [
+      31.5,
+      {
+        "loss": "0"
+      }
+    ]
+  ],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "0d4bedd",
+  "started": "2026-12-16T22:27:52",
+  "complete": true,
+  "events_applied": [
+    [
+      30.014,
+      {
+        "loss": "100"
+      }
+    ],
+    [
+      31.508,
+      {
+        "loss": "0"
+      }
+    ]
+  ],
+  "packets_sent": 3000,
+  "packets_logged": 2925,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T22:28:55"
+}

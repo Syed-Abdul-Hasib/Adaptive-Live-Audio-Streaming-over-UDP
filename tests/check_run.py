@@ -207,8 +207,12 @@ def check_pcm_exact(run, wav_path=None):
 
 # ---------- check 4: packet capture ----------
 
-def capture_seqs(path, port=config.AUDIO_PORT):
-    """Audio sequence numbers in a classic pcap file (Ethernet, Linux cooked, loopback or raw IP)."""
+def read_capture(path):
+    """Yield (time_s, dst_port, ip_bytes, payload) for each UDP packet in a classic pcap file.
+
+    Ethernet, Linux cooked, loopback or raw IP. ip_bytes is the full size from
+    the IP header; payload may be cut short by the capture's snap length.
+    """
     with open(path, "rb") as f:
         data = f.read()
     if len(data) < 24:
@@ -220,23 +224,30 @@ def capture_seqs(path, port=config.AUDIO_PORT):
         endian = ">"
     else:
         raise ValueError("not a pcap file (pcapng is not supported; save as pcap)")
+    tick = 1e-9 if b"\x3c" in magic else 1e-6
     linktype = struct.unpack(endian + "I", data[20:24])[0] & 0xFFFF
     link_len = {1: 14, 0: 4, 113: 16, 276: 20, 101: 0, 228: 0}.get(linktype)
     if link_len is None:
         raise ValueError(f"unsupported link type {linktype}")
-    seqs, pos = [], 24
+    pos = 24
     while pos + 16 <= len(data):
-        incl = struct.unpack(endian + "I", data[pos + 8:pos + 12])[0]
+        sec, frac, incl = struct.unpack(endian + "III", data[pos:pos + 12])
         frame = data[pos + 16:pos + 16 + incl]
         pos += 16 + incl
         ip = frame[link_len:]
         if len(ip) < 20 or ip[0] >> 4 != 4 or ip[9] != 17:
             continue
         udp = ip[(ip[0] & 0x0F) * 4:]
-        if len(udp) < 8 + 6 or struct.unpack("!H", udp[2:4])[0] != port:
+        if len(udp) < 8:
             continue
-        seqs.append(struct.unpack("!I", udp[10:14])[0])
-    return seqs
+        yield (sec + frac * tick, struct.unpack("!H", udp[2:4])[0],
+               struct.unpack("!H", ip[2:4])[0], udp[8:])
+
+
+def capture_seqs(path, port=config.AUDIO_PORT):
+    """Audio sequence numbers in a pcap file, in capture order."""
+    return [struct.unpack("!I", payload[2:6])[0]
+            for _t, dst, _size, payload in read_capture(path) if dst == port and len(payload) >= 6]
 
 
 def check_capture(run, pcap_path=None):

@@ -1,0 +1,48 @@
+{
+  "condition": "S4",
+  "scenario": "S4",
+  "mode": "adaptive",
+  "rep": 1,
+  "seconds": 60,
+  "netem": "delay=50",
+  "events": [
+    [
+      15.0,
+      {
+        "delay": "50",
+        "jitter": "50"
+      }
+    ],
+    [
+      30.0,
+      {
+        "delay": "50"
+      }
+    ]
+  ],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "0d4bedd",
+  "started": "2026-12-16T22:29:26",
+  "complete": true,
+  "events_applied": [
+    [
+      15.021,
+      {
+        "delay": "50",
+        "jitter": "50"
+      }
+    ],
+    [
+      30.021,
+      {
+        "delay": "50"
+      }
+    ]
+  ],
+  "packets_sent": 3000,
+  "packets_logged": 3000,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T22:30:29"
+}

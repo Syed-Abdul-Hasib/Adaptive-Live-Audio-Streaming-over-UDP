@@ -1,0 +1,20 @@
+{
+  "condition": "S2-j30",
+  "scenario": "S2",
+  "mode": "adaptive",
+  "rep": 1,
+  "seconds": 60,
+  "netem": "delay=50 jitter=30",
+  "events": [],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "0d4bedd",
+  "started": "2026-12-16T22:24:39",
+  "complete": true,
+  "events_applied": [],
+  "packets_sent": 3000,
+  "packets_logged": 3000,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T22:25:42"
+}
