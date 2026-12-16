@@ -52,7 +52,7 @@ MODES = ("adaptive", "fixed60", "fixed100", "fixed200")
 NETEM_KEYS = {"delay": "--delay", "jitter": "--jitter", "loss": "--loss", "duplicate": "--duplicate"}
 START_WAIT_S = 1.5      # receiver start-up time before the sender begins
 DRAIN_S = 1.5           # time after the sender ends for the last packets to play
-LOG_FILES = ("sent.csv", "feedback.csv", "packets.csv", "intervals.csv", "adjustments.csv")
+LOG_FILES = ("sent.csv", "feedback.csv", "packets.csv", "intervals.csv", "adjustments.csv", "playout.csv")
 
 
 # ---------- scenario file ----------
