@@ -1,0 +1,20 @@
+{
+  "condition": "S2-j100",
+  "scenario": "S2",
+  "mode": "fixed200",
+  "rep": 1,
+  "seconds": 120,
+  "netem": "delay=50 jitter=100",
+  "events": [],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "f5b7471",
+  "started": "2026-12-16T11:36:52",
+  "complete": true,
+  "events_applied": [],
+  "packets_sent": 6000,
+  "packets_logged": 6000,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T11:38:55"
+}

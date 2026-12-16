@@ -1,0 +1,46 @@
+{
+  "condition": "S5",
+  "scenario": "S5",
+  "mode": "fixed60",
+  "rep": 1,
+  "seconds": 120,
+  "netem": "loss=0",
+  "events": [
+    [
+      60.0,
+      {
+        "loss": "100"
+      }
+    ],
+    [
+      63.0,
+      {
+        "loss": "0"
+      }
+    ]
+  ],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "f5b7471",
+  "started": "2026-12-16T12:13:50",
+  "complete": true,
+  "events_applied": [
+    [
+      60.042,
+      {
+        "loss": "100"
+      }
+    ],
+    [
+      63.031,
+      {
+        "loss": "0"
+      }
+    ]
+  ],
+  "packets_sent": 6000,
+  "packets_logged": 5850,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T12:15:53"
+}

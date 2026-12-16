@@ -1,0 +1,20 @@
+{
+  "condition": "S1",
+  "scenario": "S1",
+  "mode": "fixed60",
+  "rep": 2,
+  "seconds": 120,
+  "netem": "",
+  "events": [],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "f5b7471",
+  "started": "2026-12-16T12:22:03",
+  "complete": true,
+  "events_applied": [],
+  "packets_sent": 6000,
+  "packets_logged": 6000,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T12:24:07"
+}

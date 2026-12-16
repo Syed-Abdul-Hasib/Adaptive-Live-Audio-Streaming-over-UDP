@@ -1,0 +1,362 @@
+120 runs planned, 120 to do, about 250 minutes.
+[1/120]
+  S1 adaptive rep1: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[2/120]
+  S1 fixed60 rep1: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[3/120]
+  S1 fixed100 rep1: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[4/120]
+  S1 fixed200 rep1: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[5/120]
+  S2-j10 adaptive rep1: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[6/120]
+  S2-j10 fixed60 rep1: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[7/120]
+  S2-j10 fixed100 rep1: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[8/120]
+  S2-j10 fixed200 rep1: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[9/120]
+  S2-j30 adaptive rep1: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[10/120]
+  S2-j30 fixed60 rep1: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[11/120]
+  S2-j30 fixed100 rep1: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[12/120]
+  S2-j30 fixed200 rep1: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[13/120]
+  S2-j50 adaptive rep1: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[14/120]
+  S2-j50 fixed60 rep1: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[15/120]
+  S2-j50 fixed100 rep1: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[16/120]
+  S2-j50 fixed200 rep1: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[17/120]
+  S2-j100 adaptive rep1: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[18/120]
+  S2-j100 fixed60 rep1: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[19/120]
+  S2-j100 fixed100 rep1: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[20/120]
+  S2-j100 fixed200 rep1: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[21/120]
+  S3-l1 adaptive rep1: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5936 logged
+[22/120]
+  S3-l1 fixed60 rep1: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5945 logged
+[23/120]
+  S3-l1 fixed100 rep1: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5939 logged
+[24/120]
+  S3-l1 fixed200 rep1: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5938 logged
+[25/120]
+  S3-l5 adaptive rep1: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5696 logged
+[26/120]
+  S3-l5 fixed60 rep1: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5705 logged
+[27/120]
+  S3-l5 fixed100 rep1: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5722 logged
+[28/120]
+  S3-l5 fixed200 rep1: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5678 logged
+[29/120]
+  S3-l10 adaptive rep1: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5428 logged
+[30/120]
+  S3-l10 fixed60 rep1: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5401 logged
+[31/120]
+  S3-l10 fixed100 rep1: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5390 logged
+[32/120]
+  S3-l10 fixed200 rep1: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5410 logged
+[33/120]
+  S4 adaptive rep1: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[34/120]
+  S4 fixed60 rep1: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[35/120]
+  S4 fixed100 rep1: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[36/120]
+  S4 fixed200 rep1: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[37/120]
+  S5 adaptive rep1: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+[38/120]
+  S5 fixed60 rep1: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+[39/120]
+  S5 fixed100 rep1: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+[40/120]
+  S5 fixed200 rep1: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+[41/120]
+  S1 adaptive rep2: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[42/120]
+  S1 fixed60 rep2: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[43/120]
+  S1 fixed100 rep2: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[44/120]
+  S1 fixed200 rep2: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[45/120]
+  S2-j10 adaptive rep2: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[46/120]
+  S2-j10 fixed60 rep2: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[47/120]
+  S2-j10 fixed100 rep2: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[48/120]
+  S2-j10 fixed200 rep2: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[49/120]
+  S2-j30 adaptive rep2: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[50/120]
+  S2-j30 fixed60 rep2: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[51/120]
+  S2-j30 fixed100 rep2: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[52/120]
+  S2-j30 fixed200 rep2: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[53/120]
+  S2-j50 adaptive rep2: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[54/120]
+  S2-j50 fixed60 rep2: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[55/120]
+  S2-j50 fixed100 rep2: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[56/120]
+  S2-j50 fixed200 rep2: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[57/120]
+  S2-j100 adaptive rep2: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[58/120]
+  S2-j100 fixed60 rep2: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[59/120]
+  S2-j100 fixed100 rep2: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[60/120]
+  S2-j100 fixed200 rep2: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[61/120]
+  S3-l1 adaptive rep2: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5940 logged
+[62/120]
+  S3-l1 fixed60 rep2: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5935 logged
+[63/120]
+  S3-l1 fixed100 rep2: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5948 logged
+[64/120]
+  S3-l1 fixed200 rep2: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5947 logged
+[65/120]
+  S3-l5 adaptive rep2: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5700 logged
+[66/120]
+  S3-l5 fixed60 rep2: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5682 logged
+[67/120]
+  S3-l5 fixed100 rep2: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5718 logged
+[68/120]
+  S3-l5 fixed200 rep2: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5698 logged
+[69/120]
+  S3-l10 adaptive rep2: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5404 logged
+[70/120]
+  S3-l10 fixed60 rep2: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5374 logged
+[71/120]
+  S3-l10 fixed100 rep2: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5416 logged
+[72/120]
+  S3-l10 fixed200 rep2: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5416 logged
+[73/120]
+  S4 adaptive rep2: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[74/120]
+  S4 fixed60 rep2: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[75/120]
+  S4 fixed100 rep2: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[76/120]
+  S4 fixed200 rep2: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[77/120]
+  S5 adaptive rep2: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+[78/120]
+  S5 fixed60 rep2: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5849 logged
+[79/120]
+  S5 fixed100 rep2: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5851 logged
+[80/120]
+  S5 fixed200 rep2: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5848 logged
+[81/120]
+  S1 adaptive rep3: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[82/120]
+  S1 fixed60 rep3: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[83/120]
+  S1 fixed100 rep3: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[84/120]
+  S1 fixed200 rep3: Normal operation with no impairment
+    ok: 6000 sent, 6000 logged
+[85/120]
+  S2-j10 adaptive rep3: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[86/120]
+  S2-j10 fixed60 rep3: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[87/120]
+  S2-j10 fixed100 rep3: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[88/120]
+  S2-j10 fixed200 rep3: Jitter 10 ms
+    ok: 6000 sent, 6000 logged
+[89/120]
+  S2-j30 adaptive rep3: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[90/120]
+  S2-j30 fixed60 rep3: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[91/120]
+  S2-j30 fixed100 rep3: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[92/120]
+  S2-j30 fixed200 rep3: Jitter 30 ms
+    ok: 6000 sent, 6000 logged
+[93/120]
+  S2-j50 adaptive rep3: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[94/120]
+  S2-j50 fixed60 rep3: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[95/120]
+  S2-j50 fixed100 rep3: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[96/120]
+  S2-j50 fixed200 rep3: Jitter 50 ms
+    ok: 6000 sent, 6000 logged
+[97/120]
+  S2-j100 adaptive rep3: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[98/120]
+  S2-j100 fixed60 rep3: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[99/120]
+  S2-j100 fixed100 rep3: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[100/120]
+  S2-j100 fixed200 rep3: Jitter 100 ms
+    ok: 6000 sent, 6000 logged
+[101/120]
+  S3-l1 adaptive rep3: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5958 logged
+[102/120]
+  S3-l1 fixed60 rep3: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5941 logged
+[103/120]
+  S3-l1 fixed100 rep3: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5953 logged
+[104/120]
+  S3-l1 fixed200 rep3: 1% loss with 30 ms jitter
+    ok: 6000 sent, 5949 logged
+[105/120]
+  S3-l5 adaptive rep3: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5703 logged
+[106/120]
+  S3-l5 fixed60 rep3: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5686 logged
+[107/120]
+  S3-l5 fixed100 rep3: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5702 logged
+[108/120]
+  S3-l5 fixed200 rep3: 5% loss with 30 ms jitter
+    ok: 6000 sent, 5689 logged
+[109/120]
+  S3-l10 adaptive rep3: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5333 logged
+[110/120]
+  S3-l10 fixed60 rep3: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5413 logged
+[111/120]
+  S3-l10 fixed100 rep3: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5453 logged
+[112/120]
+  S3-l10 fixed200 rep3: 10% loss with 30 ms jitter
+    ok: 6000 sent, 5424 logged
+[113/120]
+  S4 adaptive rep3: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[114/120]
+  S4 fixed60 rep3: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[115/120]
+  S4 fixed100 rep3: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[116/120]
+  S4 fixed200 rep3: Add 50 ms jitter at 30 s and remove it at 60 s
+    ok: 6000 sent, 6000 logged
+[117/120]
+  S5 adaptive rep3: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5863 logged
+[118/120]
+  S5 fixed60 rep3: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5849 logged
+[119/120]
+  S5 fixed100 rep3: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5848 logged
+[120/120]
+  S5 fixed200 rep3: Drop every packet for 3 s from 60 s
+    ok: 6000 sent, 5850 logged
+All runs finished.

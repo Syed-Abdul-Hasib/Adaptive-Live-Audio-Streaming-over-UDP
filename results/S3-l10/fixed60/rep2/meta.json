@@ -1,0 +1,20 @@
+{
+  "condition": "S3-l10",
+  "scenario": "S3",
+  "mode": "fixed60",
+  "rep": 2,
+  "seconds": 120,
+  "netem": "delay=50 jitter=30 loss=10",
+  "events": [],
+  "iface": "lo",
+  "netem_applied": true,
+  "commit": "f5b7471",
+  "started": "2026-12-16T13:19:39",
+  "complete": true,
+  "events_applied": [],
+  "packets_sent": 6000,
+  "packets_logged": 5374,
+  "receiver_exit": 0,
+  "problems": [],
+  "finished": "2026-12-16T13:21:43"
+}
