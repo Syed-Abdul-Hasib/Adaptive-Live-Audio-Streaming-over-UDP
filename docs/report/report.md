@@ -4,8 +4,6 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed, Muhammad Abdullah, Syed Abdul Hasib
 
-> **Draft.** Section 8 is still to be written. Search for `TODO`.
-
 ## 1. Introduction
 
 Live audio has to arrive on time. A packet that comes after its moment to play
@@ -315,22 +313,227 @@ In all five captures:
 
 ## 8. Evaluation
 
-> **TODO (Hasib, turn 21).** Write this section here. Suggested contents: the
-> test set-up (`docs/environment.md`), scenarios S1 to S5, the graphs and
-> results table, whether objectives O1 to O6 were met, and limitations.
-> Results are in `results/`.
+### 8.1 Set-up
+
+All 120 runs ran unattended on one laptop on 16 December 2026, with sender and
+receiver on the loopback interface (`docs/environment.md`). netem impaired
+every packet leaving the interface, so feedback was impaired along with audio.
+Each run streamed the same 2-minute test file with PCM: 6000 packets.
+
+There were 10 network conditions (`experiments/scenarios.csv`), each run with
+the adaptive buffer and fixed buffers of 60, 100 and 200 ms, 3 times:
+
+| Scenario | Network | Question |
+|---|---|---|
+| S1 | No impairment | Does streaming work, and what is the base delay? |
+| S2 | 50 ms delay with 10, 30, 50 or 100 ms jitter | How do adaptive and fixed buffers compare as jitter grows? |
+| S3 | 50 ms delay, 30 ms jitter, 1, 5 or 10% loss | Is loss measured correctly, and what does it do to playback? |
+| S4 | 50 ms delay; 50 ms jitter from 30 s to 60 s | How fast does the adaptive buffer grow and shrink? |
+| S5 | No impairment, but every packet dropped from 60 s to 63 s | Does playback recover after an outage? |
+
+The same logs also answered the feasibility question from the proposal
+(`docs/feasibility.md`). The sender kept exactly 50 packets per second, and
+netem produced the delay, jitter and loss it was set to.
+
+Sender and receiver used the same clock, so delays are exact. Per run we
+measured:
+
+- **loss**: packets never received, as a share of packets sent;
+- **late packets**: packets that arrived after their play time, as a share of
+  packets received;
+- **interruptions**: runs of silence caused by missing packets (section 6.4);
+- **buffering delay**: the mean time from a packet's arrival to its playout;
+- **adjustments**: frames added or skipped by the adaptive buffer on purpose.
+
+`python3 -m analysis.analyse` builds the table below from `results/`, and
+`python3 -m analysis.plots` draws Figures 3 to 6.
+
+### 8.2 Correctness
+
+Abdullah's checks (`tests/check_run.py`) ran on all 120 runs: 302 passed,
+1 failed and 297 did not apply.
+
+- In every run, packets sent = unique packets received + packets lost, and the
+  receiver's totals agreed with its packet log.
+- No frame ever played twice.
+- Every clean run (51) played back exactly the samples that were sent.
+- Every S5 run resumed playback within 1 second of packets returning.
+- Measured loss was within 1 percentage point of the netem setting in 119 of
+  120 runs. The exception measured 11.12% at a 10% setting. With 6000 packets,
+  random loss varies by about ±0.4 points, so this is expected in about one
+  run in a hundred. We kept the run instead of repeating it until it passed.
+
+### 8.3 Results
+
+Averages over 3 runs:
+
+| Condition | Buffer | Loss % | Late % | Interruptions | Buffering delay (ms) | Adjustments |
+|---|---|---:|---:|---:|---:|---:|
+| S1 | Adaptive | 0.00 | 0.00 | 0.0 | 39.9 | 0.0 |
+| S1 | Fixed 60 ms | 0.00 | 0.01 | 0.3 | 59.9 | 0.0 |
+| S1 | Fixed 100 ms | 0.00 | 0.00 | 0.0 | 99.9 | 0.0 |
+| S1 | Fixed 200 ms | 0.00 | 0.00 | 0.0 | 199.9 | 0.0 |
+| S2-j10 | Adaptive | 0.00 | 0.00 | 0.0 | 38.7 | 0.7 |
+| S2-j10 | Fixed 60 ms | 0.00 | 0.00 | 0.0 | 60.7 | 0.0 |
+| S2-j10 | Fixed 100 ms | 0.00 | 0.00 | 0.0 | 97.8 | 0.0 |
+| S2-j10 | Fixed 200 ms | 0.00 | 0.00 | 0.0 | 204.6 | 0.0 |
+| S2-j30 | Adaptive | 0.01 | 0.08 | 3.7 | 103.7 | 16.7 |
+| S2-j30 | Fixed 60 ms | 0.01 | 0.00 | 0.0 | 46.8 | 0.0 |
+| S2-j30 | Fixed 100 ms | 0.00 | 0.00 | 0.0 | 81.7 | 0.0 |
+| S2-j30 | Fixed 200 ms | 0.00 | 0.00 | 0.0 | 187.9 | 0.0 |
+| S2-j50 | Adaptive | 0.01 | 0.31 | 10.3 | 165.9 | 49.3 |
+| S2-j50 | Fixed 60 ms | 0.01 | 9.67 | 417.7 | 62.1 | 0.0 |
+| S2-j50 | Fixed 100 ms | 0.01 | 0.00 | 0.0 | 96.8 | 0.0 |
+| S2-j50 | Fixed 200 ms | 0.02 | 0.00 | 0.0 | 172.9 | 0.0 |
+| S2-j100 | Adaptive | 0.02 | 0.41 | 18.0 | 277.6 | 103.3 |
+| S2-j100 | Fixed 60 ms | 0.01 | 39.92 | 1430.0 | 49.9 | 0.0 |
+| S2-j100 | Fixed 100 ms | 0.01 | 18.82 | 879.0 | 73.6 | 0.0 |
+| S2-j100 | Fixed 200 ms | 0.01 | 0.00 | 0.0 | 180.2 | 0.0 |
+| S3-l1 | Adaptive | 0.92 | 0.04 | 56.0 | 132.2 | 18.7 |
+| S3-l1 | Fixed 60 ms | 1.01 | 0.00 | 58.7 | 54.8 | 0.0 |
+| S3-l1 | Fixed 100 ms | 0.89 | 0.00 | 53.3 | 108.2 | 0.0 |
+| S3-l1 | Fixed 200 ms | 0.92 | 0.00 | 54.7 | 183.8 | 0.0 |
+| S3-l5 | Adaptive | 5.01 | 0.05 | 289.7 | 113.0 | 14.7 |
+| S3-l5 | Fixed 60 ms | 5.16 | 0.00 | 292.0 | 40.1 | 0.0 |
+| S3-l5 | Fixed 100 ms | 4.79 | 0.00 | 271.3 | 78.5 | 0.0 |
+| S3-l5 | Fixed 200 ms | 5.19 | 0.00 | 294.3 | 186.7 | 0.0 |
+| S3-l10 | Adaptive | 10.19 | 0.02 | 546.3 | 122.3 | 13.0 |
+| S3-l10 | Fixed 60 ms | 10.08 | 0.00 | 547.3 | 53.4 | 0.0 |
+| S3-l10 | Fixed 100 ms | 9.68 | 0.00 | 523.3 | 82.8 | 0.0 |
+| S3-l10 | Fixed 200 ms | 9.72 | 0.00 | 522.3 | 191.4 | 0.0 |
+| S4 | Adaptive | 0.00 | 0.02 | 1.0 | 79.3 | 23.3 |
+| S4 | Fixed 60 ms | 0.00 | 0.00 | 0.0 | 59.9 | 0.0 |
+| S4 | Fixed 100 ms | 0.00 | 0.00 | 0.0 | 99.9 | 0.0 |
+| S4 | Fixed 200 ms | 0.00 | 0.00 | 0.0 | 200.0 | 0.0 |
+| S5 | Adaptive | 2.43 | 0.00 | 1.0 | 39.7 | 0.0 |
+| S5 | Fixed 60 ms | 2.51 | 0.00 | 1.0 | 59.9 | 0.0 |
+| S5 | Fixed 100 ms | 2.51 | 0.00 | 1.0 | 99.8 | 0.0 |
+| S5 | Fixed 200 ms | 2.51 | 0.02 | 1.7 | 199.9 | 0.0 |
+
+Feedback took 0.24% of all bytes sent, the same figure the Wireshark captures
+gave (section 7).
+
+![Late packets against jitter](figures/late_vs_jitter.png)
+
+*Figure 3. Late packets as jitter grows. A fixed buffer works until jitter
+outgrows it, then fails quickly: 60 ms fails at 50 ms jitter and 100 ms at
+100 ms jitter. The adaptive buffer stays under 0.5% at every level.*
+
+**Late packets (Figure 3).** The adaptive buffer kept late packets at or below
+0.41% at every jitter level, never needing to know the right size in advance.
+Each fixed buffer worked until jitter outgrew it: fixed 60 ms reached 9.7% late
+at 50 ms jitter and 39.9% at 100 ms, and fixed 100 ms reached 18.8% at 100 ms.
+Fixed 200 ms had no late packets at any level, but it is always slow.
+
+The fixed results also depend on luck. A fixed buffer's playout clock starts
+from the first packet (section 6.2), so a slow first packet gives every later
+packet extra time. At 50 ms jitter, fixed 60 ms had no late packets in two runs
+and 29% in the third. The adaptive buffer measures the network and corrects
+for this, and its three runs ranged only from 0% to 0.52%.
+
+![Buffering delay against jitter](figures/delay_vs_jitter.png)
+
+*Figure 4. How long packets wait in the buffer. The adaptive buffer is the
+fastest on a calm network, but uses more delay than it needs once jitter
+reaches 30 ms.*
+
+**Delay (Figure 4).** On a clean network the adaptive buffer used its 40 ms
+minimum, less than any fixed buffer. As jitter grew, it bought its low late
+rate with delay. At 30 ms jitter packets waited 104 ms on average, while fixed
+60 ms managed with 47 ms and no late packets. At 100 ms jitter they waited
+278 ms, against 180 ms for fixed 200 ms, which also had no late packets. The
+formula `delay variation + 4 x jitter` is cautious. For netem's even spread of
+delays, a buffer as wide as the spread is enough, and the formula asks for
+about 1.5 times that: about 155 ms for the 100 ms spread of 50 ms jitter. A
+smaller factor than 4 would lower the delay, at some risk of more late packets.
+
+![S4 timeline](figures/s4_timeline.png)
+
+*Figure 5. S4: the adaptive buffer grows when jitter starts at 30 s and returns
+to 40 ms after it stops at 60 s. The dashed lines show the fixed buffers.*
+
+**Changing conditions (Figure 5).** When 50 ms of jitter started, the buffer
+reached its working level of 180 ms within 3 to 3.5 s in all three runs. It
+then stayed between 180 and 220 ms, with 6 to 9 adjustments in 30 s. When the
+jitter stopped, it was back at 40 ms within 3.5 to 4 s, and it averaged 79 ms
+over the whole run. It had one interruption per run, in the first seconds of
+jitter, before it had grown.
+
+The fixed buffers had no interruptions at all in S4. The stream began on a
+steady 50 ms delay, so their playout clocks started from a typical packet, and
+netem's jitter never made a packet more than 50 ms later than that, which even
+60 ms covers. This shows the adaptive buffer reacting correctly, but in this
+scenario it was not needed, and it held more delay than the conditions called
+for.
+
+![S5 outage](figures/s5_outage.png)
+
+*Figure 6. S5: no packets arrive for 3 s, and playback resumes as soon as they
+return.*
+
+**Outage (Figure 6).** In every mode the outage caused one interruption, and
+playback resumed as soon as the first packets after the outage reached their
+play time: 40 ms later with the adaptive buffer, and 60, 100 and 200 ms later
+with the fixed buffers. No mode needed a restart.
+
+**Loss (S3).** Random loss caused about the same number of interruptions in
+every mode, because a buffer cannot replace a packet that never arrives. Here
+the adaptive buffer only added delay (113 to 132 ms, because the 30 ms jitter
+was also present). Repairing loss needs redundancy, such as the parity packets
+we did not build.
+
+**The cost of adapting.** Each adjustment is a 20 ms gap or skip. The adaptive
+buffer made about 49 adjustments in 2 minutes at 50 ms jitter and 103 at
+100 ms jitter, which is one every 1 to 2.5 seconds. That is far fewer than the
+interruptions of an undersized fixed buffer, but we did not test how audible
+they are with listeners.
+
+### 8.4 Objectives
+
+| # | Objective | Result | Met? |
+|---|---|---|---|
+| O1 | Continuous streaming on a clean network: no interruptions, under 0.5% loss over 2 minutes | No loss in any S1 run. No interruptions with the adaptive, 100 ms and 200 ms buffers; fixed 60 ms had one in one of its three runs | Yes |
+| O2 | Lost, duplicate and out-of-order packets counted correctly: within 1% of netem, and matching the sender log exactly | Accounting matched the sender log exactly in 120 of 120 runs. Loss was within 1 point of netem in 119 of 120; the exception was 1.12 points off, which is random variation | Yes, with one statistical exception |
+| O3 | Fewer late packets than the fixed baseline at 50 ms jitter | 0.31% against 9.67% for fixed 60 ms. But fixed 100 and 200 ms had none | Partly: better than 60 ms, not better than 100 or 200 ms |
+| O4 | Lower delay than the fixed baseline on a clean network | 40 ms buffering delay, against 60, 100 and 200 ms | Yes |
+| O5 | Buffer settles within 5 s after jitter is added or removed | Grew to its working level in 3 to 3.5 s, and returned to 40 ms in 3.5 to 4 s | Yes |
+| O6 | Playback resumes within 1 s after a 3 s outage | Resumed after 40 ms (adaptive) to 201 ms (fixed 200 ms) | Yes |
+
+The adaptive buffer's real advantage is that it does not need to know the
+network in advance. It is the fastest when the network is calm, it settles
+within seconds when conditions change, and it avoids the collapse of a fixed
+buffer that is too small. A fixed buffer chosen for the conditions can do as
+well or better, but only if someone knows the conditions beforehand.
+
+### 8.5 Limitations
+
+- **One machine.** Sender and receiver shared a laptop and the loopback
+  interface, not two hosts on a LAN as the proposal planned. This made delays
+  exact, but leaves out real network cards and Wi-Fi. netem on loopback also
+  delayed the feedback.
+- **Artificial jitter.** netem spreads delays evenly. Real networks have
+  bursts and longer tails, which may suit the formula's caution better.
+- **Three runs per case.** This is enough to see the large differences, but not
+  to estimate small ones precisely. The fixed buffers in particular depend on
+  the first packet's delay.
+- **PCM only.** The experiments used PCM so that output could be checked sample
+  by sample. Opus works, but was not part of the measurements.
+- **No listening test.** We counted interruptions and adjustments, but did not
+  measure how they sound to people.
 
 ## 9. Changes from the proposal
 
 | Change | Proposal | What we built | Why |
 |---|---|---|---|
 | Faster shrink rule | The buffer shrinks by one 20 ms frame after every 5 quiet seconds | The buffer moves by up to one frame every 500 ms towards `delay variation + 4 x jitter`. It grows as soon as more delay is needed, and shrinks only when it is more than one frame plus 30 ms too large. The 5-second rule now applies only to an extra correction, added when more than 2% of packets are late | Going from 160 to 40 ms would have taken about 30 s, but objective O5 asks the buffer to settle within 5 s. In simulation the new rule took 3.5 s. The 30 ms margin prevents constant small changes, each of which can be heard |
-| Feedback packet type | Types 1 (audio) and 2 (parity) | Feedback packets are type 3 | Feedback needed its own number, so that it cannot be mistaken for audio or parity |
+| Packet types | 0 audio, 1 feedback, 2 parity | 1 audio, 2 parity (not built), 3 feedback | Audio was numbered 1 when the packet format was written; feedback then took 3, so no two kinds share a number |
+| Timestamp | Sender capture time in ms | Count of audio samples, 320 per 20 ms frame, as in RTP | Samples are exact and do not depend on the sender's clock; the receiver converts them to ms |
+| Delay variation average | Ramjee et al., reacting over about 10 s | The same moving average, but reacting over about 0.6 s, and averaged over each 500 ms interval | The slow version could not meet O5, and single readings were too noisy |
+| Test set-up | Two hosts or VMs on a LAN | One laptop, over the loopback interface | Only one Linux machine was available for 4 hours of unattended runs. Delays could then be measured exactly, but real network hardware was left out (section 8.5) |
+| Feasibility test | A separate test in week 1 | Answered from the full experiment's logs (`docs/feasibility.md`) | The test was not written up in week 1; the experiment logs answer the same question with more data |
 
-The optional parts, parity packets that rebuild lost audio and switching the
-Opus bit rate from feedback, were not built.
-
-> **TODO (all).** Check this table against the proposal before submission.
+The optional parts were not built: parity packets that rebuild lost audio,
+switching the Opus bit rate from feedback, and up to three receivers.
 
 ## References
 

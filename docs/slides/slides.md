@@ -10,7 +10,7 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed · Muhammad Abdullah · Syed Abdul Hasib
 
-<!-- Presenter: Hasib (slides 1-3), Arqam (4-6), Abdullah (7-10), all (11-13) -->
+<!-- Presenter: Hasib (slides 1-3), Arqam (4-6), Abdullah (7-10), all (11-16) -->
 
 ---
 
@@ -87,7 +87,7 @@ Arqam Waheed · Muhammad Abdullah · Syed Abdul Hasib
 
 ## The adaptive policy
 
-- Every 500 ms: target = **delay variation + 4 × jitter**, between 40 and 200+ ms
+- Every 500 ms: target = **delay variation + 4 × jitter**, between 40 and 400 ms
 - Grows as soon as more delay is needed
 - Shrinks only when more than one frame plus 30 ms too large (avoids audible flapping)
 - Extra correction if more than 2% of packets are late
@@ -110,40 +110,63 @@ Arqam Waheed · Muhammad Abdullah · Syed Abdul Hasib
 
 ---
 
-## Results: jitter (average of 3 runs)
+## Results: late packets as jitter grows
 
-| Jitter | Mode | Late packets | Interruptions | Avg buffer |
+![w:860](../report/figures/late_vs_jitter.png)
+
+Each fixed buffer works until jitter outgrows it, then fails fast. Adaptive stays **under 0.5%** at every level.
+
+---
+
+## Results: the price is delay
+
+![w:860](../report/figures/delay_vs_jitter.png)
+
+Adaptive is **fastest on a calm network** (40 ms) but cautious under jitter: 104 ms at 30 ms jitter, where fixed 60 ms needed 47 ms.
+
+---
+
+## Results: 50 and 100 ms jitter (average of 3 runs)
+
+| Jitter | Buffer | Late packets | Interruptions | Buffer setting |
 |---|---|---|---|---|
-| 50 ms | adaptive | 0.31% | 10 | 190 ms |
+| 50 ms | adaptive | 0.31% | 10 | 190 ms (varies) |
 | 50 ms | fixed 60 | 9.67% | 418 | 60 ms |
-| 100 ms | adaptive | **0.41%** | **18** | 306 ms |
+| 50 ms | fixed 100 | 0% | 0 | 100 ms |
+| 50 ms | fixed 200 | 0% | 0 | 200 ms |
+| 100 ms | adaptive | **0.41%** | **18** | 306 ms (varies) |
 | 100 ms | fixed 60 | 39.9% | 1430 | 60 ms |
 | 100 ms | fixed 100 | 18.8% | 879 | 100 ms |
 | 100 ms | fixed 200 | 0% | 0 | 200 ms |
 
-Adaptive stays near **40 ms on a clean network** (S1) and only pays for delay when it needs it.
+Fixed 60 ms at 50 ms jitter: 0%, 0% and **29%** late in its three runs. A fixed buffer depends on the first packet's luck.
 
 ---
 
-## Results: changes and outages
+## Results: jitter on, then off (S4)
 
-- **S4** (jitter on, then off): adaptive averaged **79 ms** of buffer with 1 interruption;
-  fixed 200 avoids interruptions but always adds 200 ms
-- **S5** (3 s outage): every mode recovers; playback resumes within 1 s of packets returning
-- **S3** (random loss): loss shows up as interruptions in every mode; a buffer cannot replace lost data
-- All 120 runs checked automatically: sent = received + lost, no frame played twice,
-  clean runs are **sample-exact**
+![w:820](../report/figures/s4_timeline.png)
+
+Grows to 180 ms within **3 to 3.5 s**, back to 40 ms within **3.5 to 4 s** (goal: 5 s)
+
+---
+
+## Results: outage and loss
+
+![w:760](../report/figures/s5_outage.png)
+
+- **S5**: playback resumes 40 ms (adaptive) to 200 ms (fixed 200) after packets return
+- **S3**: loss causes the same interruptions in every mode; a buffer cannot replace lost data
+- All 120 runs checked: sent = received + lost, no frame played twice, clean runs **sample-exact**
 
 ---
 
 ## Conclusions
 
-- An adaptive buffer gives **low delay when the network is calm** and
-  **few late packets when it is not**
-- Fixed buffers force a choice: small and broken (60 ms) or always slow (200 ms)
-- Limits: tested on one machine over loopback with netem; parity packets and
-  Opus bit-rate switching were not built
-- Next: forward error correction for loss, tests on real Wi-Fi
+- Adaptive needs **no advance knowledge** of the network: 40 ms when calm, under 0.5% late under jitter, settles within 4 s
+- A fixed buffer **chosen for the conditions** can match or beat it, but too small collapses and too big is always slow
+- Our formula is cautious: about 1.5 times the delay it needs; a smaller factor than 4 could cut it
+- Limits: one machine over loopback, netem's even jitter, PCM only, no listening test
 
 **Live demo** (docs/demo.md): clean stream → add jitter → buffer grows → remove it → outage → recovery
 

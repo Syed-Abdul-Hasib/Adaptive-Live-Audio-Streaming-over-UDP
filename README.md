@@ -180,3 +180,15 @@ python3 docs/captures/verify.py         # packet captures against the logs
 
 `check_run.py` reports one known failure, `S3-l10/adaptive/rep3`. It is random
 variation in the loss, explained in [docs/environment.md](docs/environment.md).
+
+## Results and analysis
+
+The 120 experiment runs are in `results/`, and `docs/environment.md` describes
+how they were made. To rebuild the results table and the report's graphs:
+
+```bash
+python3 -m analysis.analyse      # analysis/out/: runs.csv, summary.csv, results_table.md
+python3 -m analysis.plots        # docs/report/figures/*.png
+```
+
+The evaluation is section 8 of `docs/report/report.md`.
