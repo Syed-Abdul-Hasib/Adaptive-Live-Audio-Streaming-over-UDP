@@ -72,6 +72,15 @@ sudo -E env PATH="$PATH" experiments/demo.sh 127.0.0.1 lo   # terminal 2
 | `netem.sh: ... Operation not permitted` | Run the demo with `sudo` |
 | Opus warning on the sender | `libopus0` is missing; the demo uses PCM anyway |
 
+## Rehearsal
+
+Rehearsed on 17 Dec 2026 on one Mac in two terminals (receiver and sender),
+with a relay script playing the `demo.sh` timeline in place of netem. Results:
+6000 packets sent; the buffer grew from 40 to 220 ms within 5 s of the jitter
+starting, went back to 40 ms after it stopped, and audio resumed straight
+after the 3 s outage. The two-machine run with netem is still to be done on
+the Linux laptop.
+
 ## Backup recording
 
 If the live demo fails, play the recording: **TODO: add the video link after
