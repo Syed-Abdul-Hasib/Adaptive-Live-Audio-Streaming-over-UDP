@@ -92,6 +92,16 @@ class JitterBuffer:
             self.buffered += 1
             return BUFFERED
 
+    def restart(self):
+        """Forget the old stream (the sender restarted) and keep the current
+        delay; the next packet starts a new playout clock. Counters are kept."""
+        with self._lock:
+            self.delay_ms = self.current_ms
+            self.frames.clear()
+            self.base_seq = self.start_ms = self.next_seq = None
+            self.offset = self._steps = 0
+            self._pending_silence = 0
+
     def due(self, now_ms):
         """Return the frames whose play time has come, oldest first.
 

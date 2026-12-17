@@ -96,6 +96,7 @@ class Playout:
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._decoders = {}
+        self.decode_errors = 0
 
     def start(self):
         self._thread.start()
@@ -116,9 +117,20 @@ class Playout:
             if item is None:
                 self.sink.write(SILENCE)
             else:
-                codec_id, payload = item
-                dec = self._decoders.get(codec_id) or self._decoders.setdefault(codec_id, decoder_for(codec_id))
-                self.sink.write(dec.decode(payload))
+                self.sink.write(self._decode(*item))
+
+    def _decode(self, codec_id, payload):
+        """Decode one frame; a frame that cannot be decoded plays as silence,
+        so one bad packet (or a missing codec library) cannot stop playback."""
+        try:
+            dec = self._decoders.get(codec_id) or self._decoders.setdefault(codec_id, decoder_for(codec_id))
+            pcm = dec.decode(payload)
+        except Exception as exc:
+            self.decode_errors += 1
+            if self.decode_errors == 1:
+                print(f"playout: cannot decode codec {codec_id} ({exc}); playing silence")
+            return SILENCE
+        return pcm if len(pcm) == len(SILENCE) else SILENCE
 
     def _run(self):
         while not self._stop.is_set():

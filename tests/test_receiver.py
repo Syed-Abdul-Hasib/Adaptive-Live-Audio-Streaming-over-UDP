@@ -71,3 +71,38 @@ def test_interval_runs_policy_and_sends_feedback(tmp_path):
     with open(tmp_path / "iv.csv", newline="") as f:
         row = next(csv.DictReader(f))
     assert int(row["received"]) == 25 and int(row["target_ms"]) == 60
+
+
+def test_sender_restart_starts_a_new_stream(tmp_path):
+    from receiver.jitter_buffer import JitterBuffer
+    buf = JitterBuffer(60)
+    rx = Receiver(PacketLogger(str(tmp_path / "p.csv")), port=0, buffer=buf)
+    frame = bytes(640)
+    for seq in range(1000, 1500):
+        rx.handle(packet.pack(seq, seq * 20, frame), seq * 20.0)
+    t = 30000.0
+    for seq in range(0, 10):          # sender restarted at seq 0
+        rx.handle(packet.pack(seq, seq * 20, frame), t + seq * 20)
+    assert rx.restarts == 1
+    assert rx.tracker.highest == 9 and rx.tracker.lost == 0
+    assert buf.base_seq == __import__("receiver.receiver").receiver.RESTART_PACKETS - 1
+    rx.sock.close()
+
+
+def test_one_stray_packet_does_not_hijack_the_stream(tmp_path):
+    rx = Receiver(PacketLogger(str(tmp_path / "p.csv")), port=0)
+    frame = bytes(640)
+    for seq in range(100):
+        rx.handle(packet.pack(seq, seq * 20, frame), seq * 20.0)
+    rx.handle(packet.pack(4_000_000_000, 0, frame), 2000.0)
+    rx.handle(packet.pack(100, 2000, frame), 2000.0)
+    assert rx.restarts == 0 and rx.tracker.highest == 100 and rx.tracker.lost == 0
+    rx.sock.close()
+
+
+def test_unknown_codec_or_type_is_malformed(tmp_path):
+    rx = Receiver(PacketLogger(str(tmp_path / "p.csv")), port=0)
+    rx.handle(packet.pack(0, 0, bytes(640), codec=7), 0.0)
+    rx.handle(packet.pack(1, 0, bytes(640), ptype=packet.TYPE_PARITY), 0.0)
+    assert rx.malformed == 2 and rx.received == 0
+    rx.sock.close()

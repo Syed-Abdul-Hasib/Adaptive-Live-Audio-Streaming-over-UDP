@@ -25,6 +25,9 @@ from receiver.tracker import LossTracker
 
 RECV_BUFFER = 2048       # larger than any packet we send
 POLL_TIMEOUT_S = 0.02    # keeps the 500 ms interval on time when packets stop
+RESTART_PACKETS = 5      # consecutive far-off sequence numbers that mean a new stream
+MAX_BACK = 100           # packets (2 s) a reordered packet may be behind; older ones are far off
+KNOWN_CODECS = (packet.CODEC_PCM, packet.CODEC_OPUS)
 
 
 def now_ms():
@@ -55,6 +58,8 @@ class Receiver:
         self._next_interval = None
         self._late_mark = 0
         self._start_ms = None
+        self._jump = []           # far-off sequence numbers seen in a row
+        self.restarts = 0
         self._stop = threading.Event()
 
     @property
@@ -63,10 +68,15 @@ class Receiver:
 
     def handle(self, data, arrival_ms, addr=None):
         try:
-            _ptype, codec_id, seq, ts, payload = packet.unpack(data)
+            ptype, codec_id, seq, ts, payload = packet.unpack(data)
         except ValueError:
+            ptype = None
+        if ptype != packet.TYPE_AUDIO or codec_id not in KNOWN_CODECS:
             self.malformed += 1
             self.logger.log(None, None, arrival_ms, len(data), "malformed")
+            return
+        if self._far_off(seq):
+            self.logger.log(seq, ts, arrival_ms, len(data), "stale")
             return
         if self.sender_host is None and addr:
             self.sender_host = addr[0]
@@ -81,6 +91,33 @@ class Receiver:
                     self.buffer.push(seq, (codec_id, payload), arrival_ms) == jitter_buffer.LATE:
                 status = "late"
         self.logger.log(seq, ts, arrival_ms, len(data), status)
+
+    def _far_off(self, seq):
+        """True for a sequence number too far from the stream to belong to it.
+
+        One such packet is dropped, so a stray datagram cannot hijack the
+        stream. RESTART_PACKETS of them in a row, each following the one
+        before, mean the sender restarted: start counting a new stream.
+        """
+        hi = self.tracker.highest
+        if hi is None or -MAX_BACK <= seq - hi <= self.tracker.window:
+            self._jump.clear()
+            return False
+        if self._jump and not 0 < seq - self._jump[-1] <= 10:
+            self._jump.clear()
+        self._jump.append(seq)
+        if len(self._jump) < RESTART_PACKETS:
+            return True
+        print(f"New stream detected (sequence {hi} -> {self._jump[0]}); restarting playout.")
+        self.restarts += 1
+        self.tracker = LossTracker()
+        self.jitter = JitterEstimator()
+        if self.buffer is not None:
+            self.buffer.restart()
+        for s in self._jump[:-1]:
+            self.tracker.on_packet(s)
+        self._jump.clear()
+        return False
 
     def on_interval(self, t_ms):
         """Every 500 ms: statistics, policy, buffer target and feedback."""

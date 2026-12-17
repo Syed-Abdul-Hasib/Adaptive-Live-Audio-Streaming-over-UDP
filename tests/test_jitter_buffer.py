@@ -112,3 +112,20 @@ def test_shrink_skips_one_frame_per_step():
     assert jb.current_ms == 60 and jb.skipped == 2
     assert [k for _, k, _ in jb.take_adjustments()] == ["shrink", "shrink"]
     assert jb.take_adjustments() == []
+
+
+def test_playout_survives_undecodable_frames():
+    from receiver.playout import Playout, SILENCE
+
+    class Sink:
+        def __init__(self):
+            self.out = []
+
+        def write(self, b):
+            self.out.append(b)
+
+    sink = Sink()
+    p = Playout(JitterBuffer(60), sink)
+    p.play([(0, (7, b"x")), (1, (0, b"\x01" * 640)), (2, (0, b"short"))], t_ms=0)
+    assert sink.out == [SILENCE, b"\x01" * 640, SILENCE]
+    assert p.decode_errors == 1
