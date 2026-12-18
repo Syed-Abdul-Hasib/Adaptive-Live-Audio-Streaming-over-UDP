@@ -89,3 +89,35 @@ If the live demo fails, play the recording: [docs/media/demo-backup.mp4](media/d
 timeline: clean stream, jitter at 20 s, jitter removed at 45 s, a 3 s outage at
 60 s and recovery. It was recorded on one Mac with the relay script, as
 described under Rehearsal.
+
+## Recording with real netem
+
+[docs/media/demo-netem.mp4](media/demo-netem.mp4) (1 min 29 s) is a screen
+recording of the full `demo.sh` timeline with **real tc/netem**, made on 18 Dec
+2026 on the Ubuntu laptop. Receiver and sender ran on the same machine over
+`lo`, so this is still not a two-machine run. The left pane is the receiver,
+playing to the speaker; the right pane is `demo.sh`. The sound is what the
+speaker played, recorded from the system output, and the 3 s silence is the
+outage.
+
+What it shows:
+
+- Clean stream: buffer at its 40 ms minimum, no interruptions.
+- Jitter on at 20 s: the buffer grows to 220 to 240 ms within about 4 s.
+- Jitter off at 45 s: the buffer shrinks back to 40 ms within about 4 s.
+- Outage at 60 s: the receiver's summary shows exactly 150 packets lost (3 s),
+  and playback resumes as soon as packets return.
+
+Two things in it need explaining if anyone asks:
+
+- **Late packets after 45 s.** `demo.sh` keeps the 50 ms base delay when it
+  removes the jitter, but the playout clock started on a clean network with no
+  delay. The buffer shrinks to 40 ms, every packet is then about 10 ms late,
+  and the late-rate correction adds a frame (60 ms). After 5 quiet seconds it
+  removes that frame and the same happens again. The policy reacts to delay
+  variation, not to a change in base delay, which only the late-rate correction
+  catches. The S4 experiment did not show this because its 50 ms base delay was
+  there from the start.
+- **The running "lost" count.** During jitter the live count rises by a few
+  packets that arrive out of order later (12 in this run). The final summary,
+  which counts them correctly, shows 150 lost: only the outage.
