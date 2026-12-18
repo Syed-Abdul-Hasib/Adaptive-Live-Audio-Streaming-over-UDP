@@ -10,6 +10,8 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed · Muhammad Abdullah · Syed Abdul Hasib
 
+https://github.com/Syed-Abdul-Hasib/CN-Project
+
 <!-- Presenter: Hasib (slides 1-3), Arqam (4-6), Abdullah (7-10), all (11-16) -->
 
 ---
@@ -178,4 +180,4 @@ Grows to 180 ms within **3 to 3.5 s**, back to 40 ms within **3.5 to 4 s** (goal
 
 # Questions?
 
-github.com/Syed-Abdul-Hasib/CN-Project
+https://github.com/Syed-Abdul-Hasib/CN-Project

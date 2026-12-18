@@ -32,8 +32,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The repository is private, so GitHub asks you to log in when you clone. If you
-use an SSH key, clone `git@github.com:Syed-Abdul-Hasib/CN-Project.git` instead.
+The repository is public. If you use an SSH key, you can also clone `git@github.com:Syed-Abdul-Hasib/CN-Project.git` instead.
 
 `libportaudio2` is for the microphone and speaker, and `libopus0` for the Opus
 codec. Without them you can still stream WAV files as PCM.

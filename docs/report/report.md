@@ -4,6 +4,8 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed, Muhammad Abdullah, Syed Abdul Hasib
 
+Code, logs and results: <https://github.com/Syed-Abdul-Hasib/CN-Project>
+
 ## 1. Introduction
 
 Live audio has to arrive on time. A packet that comes after its moment to play
