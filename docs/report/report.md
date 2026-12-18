@@ -518,6 +518,12 @@ well or better, but only if someone knows the conditions beforehand.
   the first packet's delay.
 - **PCM only.** The experiments used PCM so that output could be checked sample
   by sample. Opus works, but was not part of the measurements.
+- **Change in base delay.** The policy reacts to delay variation, not to a
+  change in the base delay. In the live demo the 50 ms delay stays after the
+  jitter is removed, but the playout clock started without it. The buffer
+  shrinks to 40 ms, packets arrive about 10 ms late, and only the late-rate
+  correction adds a frame, which it removes again after 5 quiet seconds. S4
+  did not show this because its base delay was there from the start.
 - **No listening test.** We counted interruptions and adjustments, but did not
   measure how they sound to people.
 

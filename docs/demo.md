@@ -79,12 +79,21 @@ machine was available. A relay script played the `demo.sh` timeline in place of
 netem, which only runs on Linux. Results: 6000 packets sent; the buffer grew
 from 40 to 260 ms after the jitter started and went back to 40 ms after it
 stopped; audio resumed 39 ms after the 3 s outage; all applicable checks in
-`tests/check_run.py` passed. It has **not** been run on two separate machines
-or with real netem.
+`tests/check_run.py` passed. On 18 Dec it was run again with real netem on
+the Ubuntu laptop (see the recordings below). It has still **not** been run on
+two separate machines.
 
 ## Backup recording
 
-If the live demo fails, play the recording: [docs/media/demo-backup.mp4](media/demo-backup.mp4)
+If the live demo fails, play [docs/media/demo-voice.mp4](media/demo-voice.mp4)
+(1 min 28 s): the full `demo.sh` timeline with real tc/netem on the Ubuntu
+laptop, streaming a recording of Hasib's voice narrating the demo. It was made
+on 18 Dec 2026 the same way as the recording described below, and the sound is
+what the receiver played. The receiver's summary shows 151 packets lost: the
+3 s outage plus one. The short pauses at about 20 s and 45 s are in the
+narration itself; the silence at 60 to 63 s is the outage.
+
+An earlier recording made on one Mac with a relay script is also available: [docs/media/demo-backup.mp4](media/demo-backup.mp4)
 (2 min 15 s). It shows the receiver and sender windows during the full demo
 timeline: clean stream, jitter at 20 s, jitter removed at 45 s, a 3 s outage at
 60 s and recovery. It was recorded on one Mac with the relay script, as
