@@ -84,5 +84,8 @@ or with real netem.
 
 ## Backup recording
 
-If the live demo fails, play the recording: **TODO: add the video link after
-recording the rehearsal.**
+If the live demo fails, play the recording: [docs/media/demo-backup.mp4](media/demo-backup.mp4)
+(2 min 15 s). It shows the receiver and sender windows during the full demo
+timeline: clean stream, jitter at 20 s, jitter removed at 45 s, a 3 s outage at
+60 s and recovery. It was recorded on one Mac with the relay script, as
+described under Rehearsal.
