@@ -529,6 +529,33 @@ well or better, but only if someone knows the conditions beforehand.
 - **No listening test.** We counted interruptions and adjustments, but did not
   measure how they sound to people.
 
+### 8.6 Program output
+
+Figures 7 and 8 are screenshots of the programs running, taken from the
+recording of the live demo (`experiments/demo.sh`, described in
+`docs/demo.md`). It ran with real netem on the Ubuntu laptop, with the sender and
+receiver on the same machine over `lo`. The left pane prints the receiver's
+status once a second; the right pane is the demo script.
+
+![Receiver and demo script during the live demo](figures/demo_output.png)
+
+*Figure 7. The live demo at 67 s. From 0 to 20 s the network is clean and the
+buffer stays at 40 ms. Jitter starts at 20 s and the buffer grows to 220 to
+240 ms. The jitter stops at 45 s and the buffer returns to 40 to 60 ms. All
+packets are dropped from 60 to 63 s, and the receiver carries on when they
+return.*
+
+![Receiver summary at the end of the demo](figures/demo_summary.png)
+
+*Figure 8. The receiver's summary when the demo ends: 3946 packets expected,
+151 lost (3.83%), 15 buffer increases and 15 decreases, final buffer 40 ms.*
+
+The running "lost" count in Figure 7 (174) is higher than the final count
+(151) because some packets reordered by the jitter arrive after the count has
+moved on. The summary counts them correctly; the 150 packets of the 3 s
+outage make up almost all of the loss. The late packets after 45 s come from
+the base delay change described in section 8.5.
+
 ## 9. Changes from the proposal
 
 | Change | Proposal | What we built | Why |
