@@ -74,12 +74,13 @@ sudo -E env PATH="$PATH" experiments/demo.sh 127.0.0.1 lo   # terminal 2
 
 ## Rehearsal
 
-Rehearsed on 17 Dec 2026 on one Mac in two terminals (receiver and sender),
-with a relay script playing the `demo.sh` timeline in place of netem. Results:
-6000 packets sent; the buffer grew from 40 to 220 ms within 5 s of the jitter
-starting, went back to 40 ms after it stopped, and audio resumed straight
-after the 3 s outage. The two-machine run with netem is still to be done on
-the Linux laptop.
+Simulated on one Mac in two terminals (receiver and sender), because no second
+machine was available. A relay script played the `demo.sh` timeline in place of
+netem, which only runs on Linux. Results: 6000 packets sent; the buffer grew
+from 40 to 260 ms after the jitter started and went back to 40 ms after it
+stopped; audio resumed 39 ms after the 3 s outage; all applicable checks in
+`tests/check_run.py` passed. It has **not** been run on two separate machines
+or with real netem.
 
 ## Backup recording
 
