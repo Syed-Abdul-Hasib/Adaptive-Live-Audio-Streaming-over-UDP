@@ -4,7 +4,7 @@ EE 347 Computer Networks, Fall 2026 (BSDS 3A), NUST SEECS
 
 Arqam Waheed, Muhammad Abdullah, Syed Abdul Hasib
 
-Code, logs and results: <https://github.com/Syed-Abdul-Hasib/CN-Project>
+Code, logs and results: <https://github.com/Syed-Abdul-Hasib/Adaptive-Live-Audio-Streaming-over-UDP>
 
 ## 1. Introduction
 

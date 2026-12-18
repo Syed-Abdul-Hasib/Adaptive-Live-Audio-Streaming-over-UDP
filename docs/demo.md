@@ -9,7 +9,7 @@ sender machine can use a microphone or the test WAV.
 On both machines:
 
 ```bash
-cd CN-Project && source .venv/bin/activate
+cd Adaptive-Live-Audio-Streaming-over-UDP && source .venv/bin/activate
 git pull
 python3 -m experiments.make_audio      # once, makes experiments/test_audio.wav
 ```

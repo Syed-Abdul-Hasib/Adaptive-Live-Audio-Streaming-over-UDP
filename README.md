@@ -25,19 +25,19 @@ need `tc/netem`, which is Linux only. On Ubuntu:
 
 ```bash
 sudo apt install git python3-venv libportaudio2 libopus0
-git clone https://github.com/Syed-Abdul-Hasib/CN-Project.git
-cd CN-Project
+git clone https://github.com/Syed-Abdul-Hasib/Adaptive-Live-Audio-Streaming-over-UDP.git
+cd Adaptive-Live-Audio-Streaming-over-UDP
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-The repository is public. If you use an SSH key, you can also clone `git@github.com:Syed-Abdul-Hasib/CN-Project.git` instead.
+The repository is public. If you use an SSH key, you can also clone `git@github.com:Syed-Abdul-Hasib/Adaptive-Live-Audio-Streaming-over-UDP.git` instead.
 
 `libportaudio2` is for the microphone and speaker, and `libopus0` for the Opus
 codec. Without them you can still stream WAV files as PCM.
 
-Run every command below from the `CN-Project` folder, and run
+Run every command below from the `Adaptive-Live-Audio-Streaming-over-UDP` folder, and run
 `source .venv/bin/activate` first in each new terminal.
 
 ## Stream audio
