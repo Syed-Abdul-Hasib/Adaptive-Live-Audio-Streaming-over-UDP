@@ -112,7 +112,7 @@ Arqam Waheed · Muhammad Abdullah · Syed Abdul Hasib
 
 ## Results: late packets as jitter grows
 
-![w:860](../report/figures/late_vs_jitter.png)
+![h:440](../report/figures/late_vs_jitter.png)
 
 Each fixed buffer works until jitter outgrows it, then fails fast. Adaptive stays **under 0.5%** at every level.
 
@@ -120,11 +120,13 @@ Each fixed buffer works until jitter outgrows it, then fails fast. Adaptive stay
 
 ## Results: the price is delay
 
-![w:860](../report/figures/delay_vs_jitter.png)
+![h:440](../report/figures/delay_vs_jitter.png)
 
 Adaptive is **fastest on a calm network** (40 ms) but cautious under jitter: 104 ms at 30 ms jitter, where fixed 60 ms needed 47 ms.
 
 ---
+
+<style scoped>table{font-size:21px}p{font-size:24px}</style>
 
 ## Results: 50 and 100 ms jitter (average of 3 runs)
 
@@ -145,7 +147,7 @@ Fixed 60 ms at 50 ms jitter: 0%, 0% and **29%** late in its three runs. A fixed 
 
 ## Results: jitter on, then off (S4)
 
-![w:820](../report/figures/s4_timeline.png)
+![h:430](../report/figures/s4_timeline.png)
 
 Grows to 180 ms within **3 to 3.5 s**, back to 40 ms within **3.5 to 4 s** (goal: 5 s)
 
@@ -153,7 +155,9 @@ Grows to 180 ms within **3 to 3.5 s**, back to 40 ms within **3.5 to 4 s** (goal
 
 ## Results: outage and loss
 
-![w:760](../report/figures/s5_outage.png)
+<style scoped>li{font-size:24px}</style>
+
+![h:300](../report/figures/s5_outage.png)
 
 - **S5**: playback resumes 40 ms (adaptive) to 200 ms (fixed 200) after packets return
 - **S3**: loss causes the same interruptions in every mode; a buffer cannot replace lost data

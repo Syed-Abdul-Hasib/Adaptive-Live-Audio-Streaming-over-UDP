@@ -274,8 +274,8 @@ Two details differ from the proposal:
    objective O5 (settle within 5 s). Here the formula part follows conditions
    directly, and only the correction uses the slow 5-second rule. In simulation
    at 50 ms jitter the target settled from 160 ms to 40 ms within 3.5 s.
-2. **Not chasing noise.** The jitter estimate moves around even on a steady
-   network, and every change of size is audible. So the target grows as soon as
+2. **Not chasing noise.** The jitter estimate moves around even when the delay
+   is constant, and every change of size is audible. So the target grows as soon as
    more delay is wanted, but shrinks only when the wanted delay is more than one
    frame plus 30 ms below it. In simulation this cut the number of changes from
    about 23 to 10 per 25 s.
@@ -460,7 +460,7 @@ over the whole run. It had one interruption per run, in the first seconds of
 jitter, before it had grown.
 
 The fixed buffers had no interruptions at all in S4. The stream began on a
-steady 50 ms delay, so their playout clocks started from a typical packet, and
+constant 50 ms delay, so their playout clocks started from a typical packet, and
 netem's jitter never made a packet more than 50 ms later than that, which even
 60 ms covers. This shows the adaptive buffer reacting correctly, but in this
 scenario it was not needed, and it held more delay than the conditions called
